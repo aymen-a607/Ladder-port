@@ -1,0 +1,19 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get AML
+        run: |
+          git clone --depth 1 https://github.com/RusJJ/AndroidModLoader aml
+          cp -r aml/mod .
+      - name: Compile
+        run: |
+          CXX=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang++
+          $CXX -shared -fPIC -O2 -std=c++17 -nostdlib++ -fno-exceptions -fno-rtti -I. main.cpp mod/*.cpp -llog -o libLadders.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libLadders
+          path: libLadders.so
